@@ -1,29 +1,39 @@
-name: CI - Testes Automatizados
+name: CI - Testes, Lint e Build
 
 on:
-    push:
-        branches: ["main", "master"]
-    pull_request:
-        branches: ["main", "master"]
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
 
 jobs:
-    testar:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Baixar o código
-              uses: actions/checkout@v4
+  validar-projeto:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
 
-            - name: Preparar Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: "20"
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
 
-            - name: Instalar tudo
-              run: npm ci
+      - name: Instalar tudo
+        run: npm ci
 
-            - name: Verificar erros de TypeScript
-              run: npx tsc --noEmit
+      # --- NOVAS ETAPAS ADICIONADAS AQUI ---
 
-            - name: Rodar os testes
-              # O comando 'run' faz com que o Vitest rode os testes apenas uma vez e não fique à espera de alterações
-              run: npx vitest run
+      - name: Verificar Qualidade do Código (Lint)
+        # O 'npm run lint' corre o ESLint do Next.js. Se houver código mal formatado, ele avisa.
+        run: npm run lint
+
+      - name: Verificar erros de TypeScript
+        run: npx tsc --noEmit
+
+      - name: Rodar os testes com Vitest
+        run: npx vitest run
+
+      - name: Testar a compilação (Build)
+        # O 'npm run build' tenta criar a versão de produção do teu site.
+        # Isto garante que não há erros escondidos que impeçam o site de ir para o ar.
+        run: npm run build
